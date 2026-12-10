@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Console — SkillSwap</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/dashboard.html" class="brand-wordmark">
+        <span class="brand-mark-dot" aria-hidden="true"></span>
+        <span>SkillSwap</span>
+      </a>
+      <nav class="header-nav">
+        <a href="/dashboard.html" class="nav-link">Dashboard</a>
+        <a href="/explore.html" class="nav-link">Explore</a>
+        <a href="/exchanges.html" class="nav-link">Exchanges</a>
+        <a href="/messages.html" class="nav-link">Messages</a>
+        <a href="/admin.html" class="nav-link active">Admin</a>
+      </nav>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary btn-sm" data-action="logout">Log Out</button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="/dashboard.html" class="nav-link">Dashboard</a>
+      <a href="/explore.html" class="nav-link">Explore Skills</a>
+      <a href="/exchanges.html" class="nav-link">Exchanges</a>
+      <a href="/admin.html" class="nav-link">Admin Console</a>
+      <button type="button" class="btn btn-secondary btn-sm" data-action="logout">Log Out</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <a href="/dashboard.html" class="sidebar-link"><span>Dashboard</span></a>
+      <a href="/explore.html" class="sidebar-link"><span>Explore Skills</span></a>
+      <a href="/profile.html" class="sidebar-link"><span>My Profile</span></a>
+      <a href="/exchanges.html" class="sidebar-link"><span>Exchanges</span></a>
+      <a href="/messages.html" class="sidebar-link"><span>Messages</span></a>
+      <a href="/sessions.html" class="sidebar-link"><span>Sessions</span></a>
+      <a href="/notifications.html" class="sidebar-link"><span>Notifications</span><span class="count-indicator" data-unread-notif-count></span></a>
+      <div class="sidebar-divider"></div>
+      <a href="/settings.html" class="sidebar-link"><span>Settings</span></a>
+      <a href="/admin.html" class="sidebar-link active"><span>Admin Console</span></a>
+    </aside>
+
+    <main class="app-main">
+      <div id="verificationBannerHost"></div>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Admin Console</h1>
+          <p class="page-subtitle">Server-verified platform analytics, user moderation, safety reports, and audit logs.</p>
+        </div>
+        <button type="button" id="refreshAdminBtn" class="btn btn-secondary btn-sm">Refresh Data</button>
+      </div>
+
+      <div id="adminAccessGate"></div>
+
+      <div id="adminWorkspace" style="display:none;">
+        <section class="grid-4" style="margin-bottom:24px;" id="adminStatsGrid"></section>
+
+        <section class="surface-card" style="margin-bottom:24px;">
+          <h2 style="font-size:1.15rem; margin-bottom:14px;">User Management &amp; Moderation</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Location</th>
+                  <th>Teaches</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="surface-card" style="margin-bottom:24px;">
+          <h2 style="font-size:1.15rem; margin-bottom:14px;">Safety Reports Queue</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Reason</th>
+                  <th>Reported User</th>
+                  <th>Details</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminReportsTbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="surface-card" style="margin-bottom:24px;">
+          <h2 style="font-size:1.15rem; margin-bottom:14px;">Recent Exchanges</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Participants</th>
+                  <th>Skills</th>
+                  <th>Match Score</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="adminExchangesTbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="surface-card">
+          <h2 style="font-size:1.15rem; margin-bottom:14px;">Administrative Audit Log</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Admin</th>
+                  <th>Action</th>
+                  <th>Target</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="adminAuditTbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "SkillSwap",
+  "description": "Learn Something. Teach Something. Grow Together. A peer-to-peer skill exchange platform with Gemini AI mutual matching, real-time chat, session scheduling, Jitsi video rooms, and OpenStreetMap local meetups.",
+  "requestFramePermissions": ["camera", "microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — SkillSwap</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/dashboard.html" class="brand-wordmark">
+        <span class="brand-mark-dot" aria-hidden="true"></span>
+        <span>SkillSwap</span>
+      </a>
+      <nav class="header-nav">
+        <a href="/dashboard.html" class="nav-link">Dashboard</a>
+        <a href="/explore.html" class="nav-link">Explore</a>
+        <a href="/exchanges.html" class="nav-link">Exchanges</a>
+        <a href="/messages.html" class="nav-link">Messages</a>
+        <a href="/sessions.html" class="nav-link">Sessions</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/notifications.html" class="btn btn-secondary btn-sm">Alerts <span class="count-indicator" data-unread-notif-count></span></a>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="logout">Log Out</button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="/dashboard.html" class="nav-link">Dashboard</a>
+      <a href="/explore.html" class="nav-link">Explore Skills</a>
+      <a href="/profile.html" class="nav-link">Profile</a>
+      <a href="/exchanges.html" class="nav-link">Exchanges</a>
+      <a href="/messages.html" class="nav-link">Messages</a>
+      <a href="/sessions.html" class="nav-link">Sessions</a>
+      <a href="/notifications.html" class="nav-link">Notifications</a>
+      <a href="/settings.html" class="nav-link">Settings</a>
+      <a href="/admin.html" class="nav-link" data-admin-only style="display:none;">Admin</a>
+      <button type="button" class="btn btn-secondary btn-sm" data-action="logout">Log Out</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <a href="/dashboard.html" class="sidebar-link"><span>Dashboard</span></a>
+      <a href="/explore.html" class="sidebar-link"><span>Explore Skills</span></a>
+      <a href="/profile.html" class="sidebar-link"><span>My Profile</span></a>
+      <a href="/exchanges.html" class="sidebar-link"><span>Exchanges</span></a>
+      <a href="/messages.html" class="sidebar-link"><span>Messages</span></a>
+      <a href="/sessions.html" class="sidebar-link"><span>Sessions</span></a>
+      <a href="/notifications.html" class="sidebar-link"><span>Notifications</span><span class="count-indicator" data-unread-notif-count></span></a>
+      <div class="sidebar-divider"></div>
+      <a href="/settings.html" class="sidebar-link active"><span>Settings</span></a>
+      <a href="/admin.html" class="sidebar-link" data-admin-only style="display:none;"><span>Admin Console</span></a>
+    </aside>
+
+    <main class="app-main">
+      <div id="verificationBannerHost"></div>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Account &amp; Privacy Settings</h1>
+          <p class="page-subtitle">Manage your account credentials, privacy controls, and meeting preferences.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <section class="surface-card">
+          <h2 style="font-size:1.15rem; margin-bottom:14px;">Privacy &amp; Meeting Preferences</h2>
+          <form id="settingsForm">
+            <div class="form-group">
+              <label class="form-label" for="setAccountEmail">Account Email</label>
+              <input type="email" id="setAccountEmail" class="form-control" disabled />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="setDisplayName">Account Name</label>
+              <input type="text" id="setDisplayName" class="form-control" required maxlength="80" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="setMeetingPref">Default Meeting Preference</label>
+              <select id="setMeetingPref" class="form-control">
+                <option value="both">Both Online &amp; In-Person</option>
+                <option value="online">Online Video Only</option>
+                <option value="offline">In-Person Public Venues Only</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                <input type="checkbox" id="setShowCity" />
+                <span>Show my general city/neighborhood on discovery cards</span>
+              </label>
+            </div>
+            <div class="form-group">
+              <label style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+                <input type="checkbox" id="setAllowRequests" />
+                <span>Allow verified peers to send me exchange requests</span>
+              </label>
+            </div>
+            <button type="submit" id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+          </form>
+        </section>
+
+        <section class="surface-card">
+          <h2 style="font-size:1.15rem; margin-bottom:14px;">Security &amp; Password Management</h2>
+          <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:16px;">
+            Update your password (for email/password accounts) or request a Firebase password reset email.
+          </p>
+          <form id="passwordChangeForm">
+            <div class="form-group">
+              <label class="form-label" for="newPasswordInput">New Password</label>
+              <input type="password" id="newPasswordInput" class="form-control" minlength="8" placeholder="Minimum 8 characters" />
+            </div>
+            <button type="submit" class="btn btn-secondary">Update Password</button>
+          </form>
+          <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border-hairline);">
+            <button type="button" id="sendResetEmailBtn" class="btn btn-secondary btn-sm">Send Password Reset Email</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/js/settings.js"></script>
+</body>
+</html>

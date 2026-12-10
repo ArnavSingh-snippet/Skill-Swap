@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sessions &amp; Meetings — SkillSwap</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/dashboard.html" class="brand-wordmark">
+        <span class="brand-mark-dot" aria-hidden="true"></span>
+        <span>SkillSwap</span>
+      </a>
+      <nav class="header-nav">
+        <a href="/dashboard.html" class="nav-link">Dashboard</a>
+        <a href="/explore.html" class="nav-link">Explore</a>
+        <a href="/exchanges.html" class="nav-link">Exchanges</a>
+        <a href="/messages.html" class="nav-link">Messages</a>
+        <a href="/sessions.html" class="nav-link active">Sessions</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/notifications.html" class="btn btn-secondary btn-sm">Alerts <span class="count-indicator" data-unread-notif-count></span></a>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="logout">Log Out</button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="/dashboard.html" class="nav-link">Dashboard</a>
+      <a href="/explore.html" class="nav-link">Explore Skills</a>
+      <a href="/profile.html" class="nav-link">Profile</a>
+      <a href="/exchanges.html" class="nav-link">Exchanges</a>
+      <a href="/messages.html" class="nav-link">Messages</a>
+      <a href="/sessions.html" class="nav-link">Sessions</a>
+      <a href="/notifications.html" class="nav-link">Notifications</a>
+      <a href="/settings.html" class="nav-link">Settings</a>
+      <a href="/admin.html" class="nav-link" data-admin-only style="display:none;">Admin</a>
+      <button type="button" class="btn btn-secondary btn-sm" data-action="logout">Log Out</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <a href="/dashboard.html" class="sidebar-link"><span>Dashboard</span></a>
+      <a href="/explore.html" class="sidebar-link"><span>Explore Skills</span></a>
+      <a href="/profile.html" class="sidebar-link"><span>My Profile</span></a>
+      <a href="/exchanges.html" class="sidebar-link"><span>Exchanges</span></a>
+      <a href="/messages.html" class="sidebar-link"><span>Messages</span></a>
+      <a href="/sessions.html" class="sidebar-link active"><span>Sessions</span></a>
+      <a href="/notifications.html" class="sidebar-link"><span>Notifications</span><span class="count-indicator" data-unread-notif-count></span></a>
+      <div class="sidebar-divider"></div>
+      <a href="/settings.html" class="sidebar-link"><span>Settings</span></a>
+      <a href="/admin.html" class="sidebar-link" data-admin-only style="display:none;"><span>Admin Console</span></a>
+    </aside>
+
+    <main class="app-main">
+      <div id="verificationBannerHost"></div>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Learning Sessions</h1>
+          <p class="page-subtitle">Schedule online Jitsi video calls or coordinate safe public meetups on OpenStreetMap.</p>
+        </div>
+        <button type="button" id="openNewSessionBtn" class="btn btn-primary btn-sm">Propose New Session</button>
+      </div>
+
+      <div class="segmented-bar" style="margin-bottom:20px;">
+        <button type="button" class="segmented-btn active" data-sess-tab="upcoming">Upcoming &amp; Proposals</button>
+        <button type="button" class="segmented-btn" data-sess-tab="history">Completed &amp; Closed</button>
+      </div>
+
+      <div id="sessionsListHost" class="grid-2">
+        <div class="loading-state" style="grid-column:1 / -1;">Loading your sessions...</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Propose / Reschedule Session Modal -->
+  <div class="modal-backdrop" id="sessionFormModal" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <h2 id="sessionModalTitle" style="font-size:1.25rem;">Propose Learning Session</h2>
+      <form id="sessionForm" style="margin-top:16px;">
+        <input type="hidden" id="sessEditId" />
+        <div class="form-group" id="sessExchangeGroup">
+          <label class="form-label" for="sessExchangeId">Accepted Exchange</label>
+          <select id="sessExchangeId" class="form-control" required></select>
+        </div>
+        <div class="form-group" id="sessTitleGroup">
+          <label class="form-label" for="sessTitle">Session Title</label>
+          <input type="text" id="sessTitle" class="form-control" required maxlength="120" placeholder="e.g. Python Functions &amp; Figma Grids" />
+        </div>
+        <div class="form-group" id="sessTopicGroup">
+          <label class="form-label" for="sessTopic">Skill Topic</label>
+          <input type="text" id="sessTopic" class="form-control" required maxlength="120" placeholder="e.g. Python Basics" />
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="sessDate">Date</label>
+            <input type="date" id="sessDate" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sessType">Meeting Format</label>
+            <select id="sessType" class="form-control" required>
+              <option value="online">Online Video (Jitsi Meet)</option>
+              <option value="offline">In-Person Public Meetup (Map)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sessStart">Start Time</label>
+            <input type="time" id="sessStart" class="form-control" required value="18:00" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="sessEnd">End Time</label>
+            <input type="time" id="sessEnd" class="form-control" required value="19:00" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sessTimezone">Timezone</label>
+          <input type="text" id="sessTimezone" class="form-control" required maxlength="64" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" data-close-modal="sessionFormModal">Cancel</button>
+          <button type="submit" id="saveSessionBtn" class="btn btn-primary">Send Proposal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Jitsi Video Room Modal -->
+  <div class="modal-backdrop" id="jitsiModal" role="dialog" aria-modal="true">
+    <div class="modal-panel modal-panel-wide">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+        <div>
+          <h2 id="jitsiRoomTitle" style="font-size:1.2rem;">SkillSwap Video Room</h2>
+          <div id="jitsiRoomMeta" class="meta-line"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="jitsiToggleAudioBtn" class="btn btn-secondary btn-sm">Mute / Unmute</button>
+          <button type="button" id="jitsiToggleVideoBtn" class="btn btn-secondary btn-sm">Camera On/Off</button>
+          <button type="button" id="jitsiShareBtn" class="btn btn-secondary btn-sm">Share Screen</button>
+          <button type="button" id="jitsiLeaveBtn" class="btn btn-danger btn-sm">Leave Meeting</button>
+        </div>
+      </div>
+      <div id="jitsiSecurityNotice" class="alert-banner alert-info" style="font-size:0.84rem;"></div>
+      <div id="jitsiMount" class="jitsi-stage"></div>
+    </div>
+  </div>
+
+  <!-- Offline Public Meetup Map Modal (Leaflet + OpenStreetMap) -->
+  <div class="modal-backdrop" id="mapModal" role="dialog" aria-modal="true">
+    <div class="modal-panel modal-panel-wide">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px;">
+        <div>
+          <h2 style="font-size:1.2rem;">Public Meetup Venue &amp; Map</h2>
+          <p class="form-hint">For safety and privacy, always choose public libraries, cafes, college study spaces, or community centres.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" data-close-modal="mapModal">Close</button>
+      </div>
+
+      <div id="mapCurrentStatus" class="alert-banner alert-info"></div>
+
+      <form id="placeSearchForm" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <input type="text" id="placeSearchInput" class="form-control" style="flex:1; min-width:220px;" placeholder="Search public library, cafe, college, or community centre..." />
+        <select id="placeTypeSelect" class="form-control" style="width:auto;">
+          <option value="Public Library">Public Library</option>
+          <option value="Cafe">Cafe</option>
+          <option value="College / Campus">College / Campus</option>
+          <option value="Public Study Space">Public Study Space</option>
+          <option value="Community Centre">Community Centre</option>
+        </select>
+        <button type="submit" class="btn btn-primary btn-sm">Search Places</button>
+      </form>
+
+      <div id="placeResultsHost" style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;"></div>
+      <div id="leafletMapBox" class="leaflet-map-box"></div>
+      <div id="mapDirectionsHost" style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="/js/sessions.js"></script>
+</body>
+</html>

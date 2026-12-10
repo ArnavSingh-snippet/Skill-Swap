@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exchanges — SkillSwap</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/dashboard.html" class="brand-wordmark">
+        <span class="brand-mark-dot" aria-hidden="true"></span>
+        <span>SkillSwap</span>
+      </a>
+      <nav class="header-nav">
+        <a href="/dashboard.html" class="nav-link">Dashboard</a>
+        <a href="/explore.html" class="nav-link">Explore</a>
+        <a href="/exchanges.html" class="nav-link active">Exchanges</a>
+        <a href="/messages.html" class="nav-link">Messages</a>
+        <a href="/sessions.html" class="nav-link">Sessions</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/notifications.html" class="btn btn-secondary btn-sm">Alerts <span class="count-indicator" data-unread-notif-count></span></a>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="logout">Log Out</button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="/dashboard.html" class="nav-link">Dashboard</a>
+      <a href="/explore.html" class="nav-link">Explore Skills</a>
+      <a href="/profile.html" class="nav-link">Profile</a>
+      <a href="/exchanges.html" class="nav-link">Exchanges</a>
+      <a href="/messages.html" class="nav-link">Messages</a>
+      <a href="/sessions.html" class="nav-link">Sessions</a>
+      <a href="/notifications.html" class="nav-link">Notifications</a>
+      <a href="/settings.html" class="nav-link">Settings</a>
+      <a href="/admin.html" class="nav-link" data-admin-only style="display:none;">Admin</a>
+      <button type="button" class="btn btn-secondary btn-sm" data-action="logout">Log Out</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <a href="/dashboard.html" class="sidebar-link"><span>Dashboard</span></a>
+      <a href="/explore.html" class="sidebar-link"><span>Explore Skills</span></a>
+      <a href="/profile.html" class="sidebar-link"><span>My Profile</span></a>
+      <a href="/exchanges.html" class="sidebar-link active"><span>Exchanges</span></a>
+      <a href="/messages.html" class="sidebar-link"><span>Messages</span></a>
+      <a href="/sessions.html" class="sidebar-link"><span>Sessions</span></a>
+      <a href="/notifications.html" class="sidebar-link"><span>Notifications</span><span class="count-indicator" data-unread-notif-count></span></a>
+      <div class="sidebar-divider"></div>
+      <a href="/settings.html" class="sidebar-link"><span>Settings</span></a>
+      <a href="/admin.html" class="sidebar-link" data-admin-only style="display:none;"><span>Admin Console</span></a>
+    </aside>
+
+    <main class="app-main">
+      <div id="verificationBannerHost"></div>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Skill Exchanges</h1>
+          <p class="page-subtitle">Manage incoming requests, active swaps, dual completion confirmations, and reviews.</p>
+        </div>
+        <div class="segmented-bar" role="tablist">
+          <button type="button" class="segmented-btn active" data-ex-tab="pending">Pending</button>
+          <button type="button" class="segmented-btn" data-ex-tab="accepted">Accepted</button>
+          <button type="button" class="segmented-btn" data-ex-tab="completed">Completed</button>
+          <button type="button" class="segmented-btn" data-ex-tab="closed">Rejected &amp; Cancelled</button>
+        </div>
+      </div>
+
+      <div id="exchangesListHost" class="grid-2">
+        <div class="loading-state" style="grid-column:1 / -1;">Loading your exchanges...</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Review Modal -->
+  <div class="modal-backdrop" id="reviewModal" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <h2 style="font-size:1.25rem;">Submit Verified Review</h2>
+      <p id="reviewModalSub" style="color:var(--text-secondary); margin:4px 0 16px;"></p>
+      <form id="reviewForm">
+        <input type="hidden" id="revExchangeId" />
+        <div class="form-group">
+          <label class="form-label" for="revRating">Rating (1 to 5 Stars)</label>
+          <select id="revRating" class="form-control" required>
+            <option value="5">5 Stars — Exceptional mentoring</option>
+            <option value="4">4 Stars — Great exchange</option>
+            <option value="3">3 Stars — Helpful session</option>
+            <option value="2">2 Stars — Below expectations</option>
+            <option value="1">1 Star — Poor experience</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="revComment">Written Feedback</label>
+          <textarea id="revComment" class="form-control" required minlength="3" maxlength="1000" placeholder="Share concrete feedback about what you learned and how your peer communicated..."></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" data-close-modal="reviewModal">Cancel</button>
+          <button type="submit" id="submitReviewBtn" class="btn btn-primary">Publish Review</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/js/exchanges.js"></script>
+</body>
+</html>

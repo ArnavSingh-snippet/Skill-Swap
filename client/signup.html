@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up — SkillSwap</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/index.html" class="brand-wordmark">
+        <span class="brand-mark-dot" aria-hidden="true"></span>
+        <span>SkillSwap</span>
+      </a>
+      <nav class="header-nav">
+        <a href="/index.html" class="nav-link">Home</a>
+        <a href="/explore.html" class="nav-link">Explore Skills</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/login.html" class="btn btn-secondary btn-sm">Log In</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <h1 style="font-size:1.6rem;">Create your SkillSwap account</h1>
+      <p style="color:var(--text-secondary); margin-top:6px; margin-bottom:22px;">
+        Start trading skills with verified peers online or locally.
+      </p>
+
+      <div id="authAlertHost"></div>
+
+      <button type="button" id="googleSignInBtn" class="btn btn-secondary" style="width:100%; margin-bottom:16px;">
+        Sign up with Google
+      </button>
+
+      <div style="text-align:center; color:var(--text-muted); font-size:0.84rem; margin-bottom:16px;">or register with email</div>
+
+      <form id="signupForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="signupName">Full Name</label>
+          <input type="text" id="signupName" class="form-control" required maxlength="80" placeholder="Alex Rivera" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signupEmail">Email Address</label>
+          <input type="email" id="signupEmail" class="form-control" required autocomplete="email" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signupPassword">Password</label>
+          <input type="password" id="signupPassword" class="form-control" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters" />
+          <span class="form-hint">Minimum 8 characters. We will send an email verification link upon registration.</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signupConfirm">Confirm Password</label>
+          <input type="password" id="signupConfirm" class="form-control" required minlength="8" autocomplete="new-password" placeholder="Re-enter password" />
+        </div>
+        <button type="submit" id="signupSubmitBtn" class="btn btn-primary" style="width:100%;">Create Account</button>
+      </form>
+
+      <p style="margin-top:20px; text-align:center; font-size:0.9rem; color:var(--text-secondary);">
+        Already have an account? <a href="/login.html" style="color:var(--indigo-600); font-weight:600;">Log in</a>
+      </p>
+    </div>
+  </main>
+
+  <script type="module" src="/js/authPage.js"></script>
+</body>
+</html>

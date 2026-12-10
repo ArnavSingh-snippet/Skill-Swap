@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkillSwap — Learn Something. Teach Something. Grow Together.</title>
+  <meta name="description" content="SkillSwap is a peer-to-peer skill exchange platform where you teach skills you know and learn new skills in mutual exchange." />
+  <meta property="og:title" content="SkillSwap — Peer-to-Peer Skill Exchange" />
+  <meta property="og:description" content="Learn Something. Teach Something. Grow Together." />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/index.html" class="brand-wordmark">
+        <span class="brand-mark-dot" aria-hidden="true"></span>
+        <span>SkillSwap</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#popular-skills" class="nav-link">Popular Skills</a>
+        <a href="/explore.html" class="nav-link">Explore Skills</a>
+        <a href="#faq" class="nav-link">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="/login.html" class="nav-link" id="headerLoginLink">Log In</a>
+        <a href="/signup.html" class="btn btn-primary btn-sm" id="headerPrimaryCta">Get Started</a>
+        <button type="button" class="btn btn-secondary btn-sm theme-toggle-btn" data-theme-toggle aria-label="Switch to dark mode">Dark</button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="#how-it-works" class="nav-link">How It Works</a>
+      <a href="#popular-skills" class="nav-link">Popular Skills</a>
+      <a href="/explore.html" class="nav-link">Explore Skills</a>
+      <a href="#faq" class="nav-link">FAQ</a>
+      <a href="/login.html" class="nav-link">Log In</a>
+      <a href="/signup.html" class="btn btn-primary">Get Started</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker">Peer-to-Peer Skill Exchange</p>
+          <h1 class="hero-headline">Learn Something. Teach Something. Grow Together.</h1>
+          <p class="hero-lead">
+            Trade Python mentoring for Graphic Design coaching, Spanish conversation for Data Science, or Guitar lessons for Public Speaking—verified through mutual skill matching with zero tuition fees.
+          </p>
+          <div class="hero-actions">
+            <a href="/signup.html" class="btn btn-primary" id="heroGetStartedBtn">Get Started</a>
+            <a href="/explore.html" class="btn btn-secondary">Explore Skills</a>
+          </div>
+          <div class="meta-line" style="margin-top: 8px;">
+            <span>Mutual AI-verified matching</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span>Real-time chat &amp; scheduling</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span>Jitsi video &amp; public meetup maps</span>
+          </div>
+        </div>
+
+        <div class="hero-media-frame">
+          <img
+            src="/src/assets/images/hero_skillswap_collaboration_1796901831974.jpg"
+            alt="Two SkillSwap peers collaborating side by side with code and digital design layouts"
+            referrerPolicy="no-referrer"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section-block">
+      <div class="container">
+        <h2 class="section-heading">How SkillSwap Works</h2>
+        <p class="section-lead">
+          Every confirmed exchange requires a genuine two-way fit: you teach something your partner wants to learn, and they teach something you want to learn.
+        </p>
+
+        <div class="grid-4">
+          <div class="step-card">
+            <div class="step-num">01. Create Your Skill Profile</div>
+            <h3>List What You Teach &amp; Learn</h3>
+            <p style="margin-top:8px; color:var(--text-secondary);">
+              Add your skills, proficiency level, general area, availability, and whether you prefer online video or local meetups.
+            </p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02. Verified Mutual Match</div>
+            <h3>AI Normalizes, Backend Verifies</h3>
+            <p style="margin-top:8px; color:var(--text-secondary);">
+              Gemini AI maps synonyms and abbreviations while the server verifies true two-way compatibility across skills, time, and preferences.
+            </p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03. Chat &amp; Schedule</div>
+            <h3>Plan Your Sessions</h3>
+            <p style="margin-top:8px; color:var(--text-secondary);">
+              Once accepted, open a private real-time chat, propose session times, and agree on an online room or public study spot.
+            </p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">04. Learn &amp; Review</div>
+            <h3>Complete &amp; Share Feedback</h3>
+            <p style="margin-top:8px; color:var(--text-secondary);">
+              Meet inside embedded Jitsi video rooms or public venues on OpenStreetMap, confirm completion, and leave verified peer reviews.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="popular-skills" class="section-block section-block-alt">
+      <div class="container">
+        <h2 class="section-heading">Popular Skill Exchange Tracks</h2>
+        <p class="section-lead">
+          Discover common disciplines exchanged across the SkillSwap community.
+        </p>
+        <div class="grid-3">
+          <a href="/explore.html?category=Programming%20%26%20Tech" class="surface-card">
+            <h3>Programming &amp; Tech</h3>
+            <p style="margin-top:8px; color:var(--text-secondary);">Python, JavaScript, TypeScript, Web Development, APIs, and Automation.</p>
+            <div class="meta-line" style="margin-top:12px;"><span>Browse peers</span></div>
+          </a>
+          <a href="/explore.html?category=Design%20%26%20Creative" class="surface-card">
+            <h3>Design &amp; Creative</h3>
+            <p style="margin-top:8px; color:var(--text-secondary);">Graphic Design, UI/UX Prototyping, Typography, Brand Identity, and Illustration.</p>
+            <div class="meta-line" style="margin-top:12px;"><span>Browse peers</span></div>
+          </a>
+          <a href="/explore.html?category=Data%20%26%20Analytics" class="surface-card">
+            <h3>Data &amp; Analytics</h3>
+            <p style="margin-top:8px; color:var(--text-secondary);">SQL, Spreadsheets, Data Visualization, Statistics, and Machine Learning.</p>
+            <div class="meta-line" style="margin-top:12px;"><span>Browse peers</span></div>
+          </a>
+          <a href="/explore.html?category=Languages" class="surface-card">
+            <h3>Languages</h3>
+            <p style="margin-top:8px; color:var(--text-secondary);">Spanish, French, Mandarin, Japanese, and Conversational Practice.</p>
+            <div class="meta-line" style="margin-top:12px;"><span>Browse peers</span></div>
+          </a>
+          <a href="/explore.html?category=Music%20%26%20Arts" class="surface-card">
+            <h3>Music &amp; Photography</h3>
+            <p style="margin-top:8px; color:var(--text-secondary);">Acoustic Guitar, Piano, Music Theory, Portrait Photography, and Video Editing.</p>
+            <div class="meta-line" style="margin-top:12px;"><span>Browse peers</span></div>
+          </a>
+          <a href="/explore.html?category=Communication%20%26%20Business" class="surface-card">
+            <h3>Communication &amp; Business</h3>
+            <p style="margin-top:8px; color:var(--text-secondary);">Public Speaking, Technical Writing, Digital Marketing, and Interview Prep.</p>
+            <div class="meta-line" style="margin-top:12px;"><span>Browse peers</span></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="container">
+        <h2 class="section-heading">Built for Real Online &amp; Local Learning</h2>
+        <p class="section-lead">
+          Choose the collaboration format that fits your schedule and comfort level.
+        </p>
+
+        <div class="grid-2">
+          <article class="surface-card" style="padding:0; overflow:hidden;">
+            <img
+              src="/src/assets/images/feature_online_mentorship_1796901831498.jpg"
+              alt="Peer teaching design over an online video call"
+              style="width:100%; height:240px; object-fit:cover; display:block;"
+              referrerPolicy="no-referrer"
+            />
+            <div style="padding:22px;">
+              <h3>Integrated Jitsi Video Rooms</h3>
+              <p style="margin-top:8px; color:var(--text-secondary);">
+                Accepted online sessions launch directly inside SkillSwap with camera, microphone, screen sharing, and unpredictable room identifiers verified against exchange membership.
+              </p>
+            </div>
+          </article>
+
+          <article class="surface-card" style="padding:0; overflow:hidden;">
+            <img
+              src="/src/assets/images/feature_local_meetup_1796901830424.jpg"
+              alt="Two peers studying together at a sunlit public library table"
+              style="width:100%; height:240px; object-fit:cover; display:block;"
+              referrerPolicy="no-referrer"
+            />
+            <div style="padding:22px;">
+              <h3>Safe Public Meetup Maps</h3>
+              <p style="margin-top:8px; color:var(--text-secondary);">
+                Search public libraries, cafes, college study spaces, and community centres on OpenStreetMap. Private home addresses are never exposed, and both peers confirm the final venue.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="reviews" class="section-block section-block-alt">
+      <div class="container">
+        <h2 class="section-heading">Verified Community Reviews</h2>
+        <p class="section-lead">
+          SkillSwap displays only genuine reviews submitted by participants after confirming exchange completion.
+        </p>
+        <div id="genuineReviewsContainer" class="grid-3">
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <p>Sign in to view verified member reviews from completed skill exchanges.</p>
+            <div style="margin-top:14px;">
+              <a href="/login.html" class="btn btn-secondary btn-sm">Sign In to View Reviews</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section-block">
+      <div class="container" style="max-width:840px;">
+        <h2 class="section-heading">Frequently Asked Questions</h2>
+        <div style="margin-top:24px;">
+          <div class="faq-item open">
+            <button type="button" class="faq-question">
+              <span>Does SkillSwap cost money?</span>
+              <span aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">
+              No. SkillSwap is built around direct peer-to-peer reciprocity—you teach a skill you know in exchange for learning a skill from a matched peer.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>What is the difference between a Mutual Match and a Potential Connection?</span>
+              <span aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">
+              A Confirmed Mutual Match requires both conditions: you can teach something your peer wants to learn AND they can teach something you want to learn. A Potential Connection means only one direction currently overlaps.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>How does SkillSwap protect my location privacy for in-person meetings?</span>
+              <span aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">
+              Profiles display only your general city or neighborhood. For offline sessions, SkillSwap encourages public libraries, cafes, college study halls, and community centres, and never tracks your location continuously.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question">
+              <span>When can I message another user or leave a review?</span>
+              <span aria-hidden="true">+</span>
+            </button>
+            <div class="faq-answer">
+              Private chat unlocks after an exchange request is accepted by the recipient. Verified reviews unlock only after both participants confirm the exchange is completed.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px;">
+      <div>
+        <strong>SkillSwap</strong> — Learn Something. Teach Something. Grow Together.
+      </div>
+      <div class="meta-line">
+        <a href="/explore.html">Explore</a>
+        <span class="meta-sep">·</span>
+        <a href="/login.html">Log In</a>
+        <span class="meta-sep">·</span>
+        <a href="/signup.html">Sign Up</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/landing.js"></script>
+</body>
+</html>

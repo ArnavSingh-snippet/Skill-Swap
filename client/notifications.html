@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifications — SkillSwap</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/dashboard.html" class="brand-wordmark">
+        <span class="brand-mark-dot" aria-hidden="true"></span>
+        <span>SkillSwap</span>
+      </a>
+      <nav class="header-nav">
+        <a href="/dashboard.html" class="nav-link">Dashboard</a>
+        <a href="/explore.html" class="nav-link">Explore</a>
+        <a href="/exchanges.html" class="nav-link">Exchanges</a>
+        <a href="/messages.html" class="nav-link">Messages</a>
+        <a href="/sessions.html" class="nav-link">Sessions</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/notifications.html" class="btn btn-secondary btn-sm">Alerts <span class="count-indicator" data-unread-notif-count></span></a>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="logout">Log Out</button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="/dashboard.html" class="nav-link">Dashboard</a>
+      <a href="/explore.html" class="nav-link">Explore Skills</a>
+      <a href="/profile.html" class="nav-link">Profile</a>
+      <a href="/exchanges.html" class="nav-link">Exchanges</a>
+      <a href="/messages.html" class="nav-link">Messages</a>
+      <a href="/sessions.html" class="nav-link">Sessions</a>
+      <a href="/notifications.html" class="nav-link">Notifications</a>
+      <a href="/settings.html" class="nav-link">Settings</a>
+      <a href="/admin.html" class="nav-link" data-admin-only style="display:none;">Admin</a>
+      <button type="button" class="btn btn-secondary btn-sm" data-action="logout">Log Out</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <a href="/dashboard.html" class="sidebar-link"><span>Dashboard</span></a>
+      <a href="/explore.html" class="sidebar-link"><span>Explore Skills</span></a>
+      <a href="/profile.html" class="sidebar-link"><span>My Profile</span></a>
+      <a href="/exchanges.html" class="sidebar-link"><span>Exchanges</span></a>
+      <a href="/messages.html" class="sidebar-link"><span>Messages</span></a>
+      <a href="/sessions.html" class="sidebar-link"><span>Sessions</span></a>
+      <a href="/notifications.html" class="sidebar-link active"><span>Notifications</span><span class="count-indicator" data-unread-notif-count></span></a>
+      <div class="sidebar-divider"></div>
+      <a href="/settings.html" class="sidebar-link"><span>Settings</span></a>
+      <a href="/admin.html" class="sidebar-link" data-admin-only style="display:none;"><span>Admin Console</span></a>
+    </aside>
+
+    <main class="app-main">
+      <div id="verificationBannerHost"></div>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Notifications</h1>
+          <p class="page-subtitle">Real-time updates on exchange requests, messages, sessions, meetups, and reviews.</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <div class="segmented-bar">
+            <button type="button" class="segmented-btn active" data-notif-filter="all">All</button>
+            <button type="button" class="segmented-btn" data-notif-filter="unread">Unread</button>
+          </div>
+          <button type="button" id="markAllReadBtn" class="btn btn-secondary btn-sm">Mark All Read</button>
+        </div>
+      </div>
+
+      <div id="notificationsListHost" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="loading-state">Loading notifications...</div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/js/notifications.js"></script>
+</body>
+</html>

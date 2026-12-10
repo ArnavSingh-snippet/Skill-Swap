@@ -1,0 +1,710 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Helpers
+    // -------------------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'rs7140621@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidStringList(arr, maxItems, maxItemLen) {
+      return arr is list &&
+        arr.size() <= maxItems &&
+        (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= maxItemLen));
+    }
+
+    function isValidSkillList(arr) {
+      return arr is list &&
+        arr.size() <= 15 &&
+        (
+          arr.size() == 0 ||
+          (
+            arr[0] is map &&
+            arr[0].keys().hasAll(['name', 'category', 'proficiency']) &&
+            arr[0].keys().hasOnly(['name', 'category', 'proficiency']) &&
+            arr[0].name is string && arr[0].name.size() >= 1 && arr[0].name.size() <= 80 &&
+            arr[0].category is string && arr[0].category.size() >= 1 && arr[0].category.size() <= 50 &&
+            arr[0].proficiency in ['Beginner', 'Intermediate', 'Advanced', 'Expert']
+          )
+        );
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll([
+          'uid', 'email', 'displayName', 'role', 'accountStatus',
+          'privacyShowCity', 'privacyAllowDirectRequests', 'meetingPreference',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'role', 'accountStatus',
+          'privacyShowCity', 'privacyAllowDirectRequests', 'meetingPreference',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.role in ['user', 'admin'] &&
+        data.accountStatus in ['active', 'suspended', 'banned'] &&
+        data.privacyShowCity is bool &&
+        data.privacyAllowDirectRequests is bool &&
+        data.meetingPreference in ['online', 'offline', 'both'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPublicProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'photoURL', 'bio', 'generalLocation',
+          'availability', 'meetingPreference', 'teachSkills', 'learnSkills',
+          'teachSkillNames', 'learnSkillNames', 'ratingAvg', 'ratingCount',
+          'completedExchangesCount', 'accountStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'displayName', 'photoURL', 'bio', 'generalLocation',
+          'availability', 'meetingPreference', 'teachSkills', 'learnSkills',
+          'teachSkillNames', 'learnSkillNames', 'ratingAvg', 'ratingCount',
+          'completedExchangesCount', 'accountStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.photoURL is string && data.photoURL.size() <= 500 &&
+        data.bio is string && data.bio.size() <= 600 &&
+        data.generalLocation is string && data.generalLocation.size() <= 100 &&
+        data.availability is string && data.availability.size() <= 160 &&
+        data.meetingPreference in ['online', 'offline', 'both'] &&
+        isValidSkillList(data.teachSkills) &&
+        isValidSkillList(data.learnSkills) &&
+        isValidStringList(data.teachSkillNames, 15, 80) &&
+        isValidStringList(data.learnSkillNames, 15, 80) &&
+        data.ratingAvg is number && data.ratingAvg >= 0 && data.ratingAvg <= 5 &&
+        data.ratingCount is int && data.ratingCount >= 0 &&
+        data.completedExchangesCount is int && data.completedExchangesCount >= 0 &&
+        data.accountStatus in ['active', 'suspended', 'banned'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMarker(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidExchange(data) {
+      return data.keys().hasAll([
+          'requesterId', 'recipientId', 'participantIds',
+          'requesterName', 'recipientName', 'requesterTeaches', 'recipientTeaches',
+          'introMessage', 'matchScore', 'matchExplanation', 'status',
+          'requesterConfirmedComplete', 'recipientConfirmedComplete',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'requesterId', 'recipientId', 'participantIds',
+          'requesterName', 'recipientName', 'requesterTeaches', 'recipientTeaches',
+          'introMessage', 'matchScore', 'matchExplanation', 'status',
+          'requesterConfirmedComplete', 'recipientConfirmedComplete',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.requesterId) &&
+        isValidId(data.recipientId) &&
+        data.requesterId != data.recipientId &&
+        data.participantIds is list &&
+        data.participantIds.size() == 2 &&
+        data.participantIds[0] == data.requesterId &&
+        data.participantIds[1] == data.recipientId &&
+        data.requesterName is string && data.requesterName.size() >= 1 && data.requesterName.size() <= 80 &&
+        data.recipientName is string && data.recipientName.size() >= 1 && data.recipientName.size() <= 80 &&
+        data.requesterTeaches is string && data.requesterTeaches.size() >= 1 && data.requesterTeaches.size() <= 80 &&
+        data.recipientTeaches is string && data.recipientTeaches.size() >= 1 && data.recipientTeaches.size() <= 80 &&
+        data.introMessage is string && data.introMessage.size() <= 500 &&
+        data.matchScore is number && data.matchScore >= 0 && data.matchScore <= 100 &&
+        data.matchExplanation is string && data.matchExplanation.size() <= 600 &&
+        data.status in ['pending', 'accepted', 'rejected', 'cancelled', 'completed'] &&
+        data.requesterConfirmedComplete is bool &&
+        data.recipientConfirmedComplete is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data) {
+      return data.keys().hasAll(['exchangeId', 'senderId', 'senderName', 'text', 'readBy', 'createdAt']) &&
+        data.keys().hasOnly(['exchangeId', 'senderId', 'senderName', 'text', 'readBy', 'createdAt']) &&
+        isValidId(data.exchangeId) &&
+        isValidId(data.senderId) &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80 &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 2000 &&
+        isValidStringList(data.readBy, 2, 128) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidTypingStatus(data) {
+      return data.keys().hasAll(['uid', 'isTyping', 'online', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'isTyping', 'online', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.isTyping is bool &&
+        data.online is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOfflineLocation(loc) {
+      return loc == null || (
+        loc is map &&
+        loc.keys().hasAll(['name', 'address', 'lat', 'lng', 'placeType', 'proposedBy', 'confirmedByRequester', 'confirmedByRecipient']) &&
+        loc.keys().hasOnly(['name', 'address', 'lat', 'lng', 'placeType', 'proposedBy', 'confirmedByRequester', 'confirmedByRecipient']) &&
+        loc.name is string && loc.name.size() >= 1 && loc.name.size() <= 140 &&
+        loc.address is string && loc.address.size() >= 1 && loc.address.size() <= 300 &&
+        loc.lat is number && loc.lat >= -90 && loc.lat <= 90 &&
+        loc.lng is number && loc.lng >= -180 && loc.lng <= 180 &&
+        loc.placeType is string && loc.placeType.size() >= 1 && loc.placeType.size() <= 60 &&
+        isValidId(loc.proposedBy) &&
+        loc.confirmedByRequester is bool &&
+        loc.confirmedByRecipient is bool
+      );
+    }
+
+    function isValidSession(data) {
+      return data.keys().hasAll([
+          'exchangeId', 'participantIds', 'proposerId', 'lastActorId', 'title', 'skillTopic',
+          'date', 'startTime', 'endTime', 'timezone', 'meetingType', 'status',
+          'jitsiRoomId', 'jitsiDomain', 'offlineLocation', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'exchangeId', 'participantIds', 'proposerId', 'lastActorId', 'title', 'skillTopic',
+          'date', 'startTime', 'endTime', 'timezone', 'meetingType', 'status',
+          'jitsiRoomId', 'jitsiDomain', 'offlineLocation', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.exchangeId) &&
+        data.participantIds is list &&
+        data.participantIds.size() == 2 &&
+        isValidId(data.participantIds[0]) &&
+        isValidId(data.participantIds[1]) &&
+        isValidId(data.proposerId) &&
+        isValidId(data.lastActorId) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.skillTopic is string && data.skillTopic.size() >= 1 && data.skillTopic.size() <= 120 &&
+        data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.startTime is string && data.startTime.size() == 5 && data.startTime.matches('^\\d{2}:\\d{2}$') &&
+        data.endTime is string && data.endTime.size() == 5 && data.endTime.matches('^\\d{2}:\\d{2}$') &&
+        data.timezone is string && data.timezone.size() >= 1 && data.timezone.size() <= 64 &&
+        data.meetingType in ['online', 'offline'] &&
+        data.status in ['proposed', 'accepted', 'rejected', 'rescheduled', 'cancelled', 'completed'] &&
+        data.jitsiRoomId is string && data.jitsiRoomId.size() <= 128 &&
+        data.jitsiDomain is string && data.jitsiDomain.size() <= 128 &&
+        isValidOfflineLocation(data.offlineLocation) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll([
+          'recipientId', 'senderId', 'type', 'title', 'body', 'link', 'relatedId', 'read', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'recipientId', 'senderId', 'type', 'title', 'body', 'link', 'relatedId', 'read', 'createdAt'
+        ]) &&
+        isValidId(data.recipientId) &&
+        isValidId(data.senderId) &&
+        data.type is string && data.type.size() >= 1 && data.type.size() <= 50 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 400 &&
+        data.link is string && data.link.size() <= 200 &&
+        data.relatedId is string && data.relatedId.size() <= 128 &&
+        data.read is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+          'exchangeId', 'reviewerId', 'reviewerName', 'revieweeId',
+          'rating', 'comment', 'skillTaught', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'exchangeId', 'reviewerId', 'reviewerName', 'revieweeId',
+          'rating', 'comment', 'skillTaught', 'createdAt'
+        ]) &&
+        isValidId(data.exchangeId) &&
+        isValidId(data.reviewerId) &&
+        data.reviewerName is string && data.reviewerName.size() >= 1 && data.reviewerName.size() <= 80 &&
+        isValidId(data.revieweeId) &&
+        data.reviewerId != data.revieweeId &&
+        data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+        data.comment is string && data.comment.size() >= 1 && data.comment.size() <= 1000 &&
+        data.skillTaught is string && data.skillTaught.size() <= 80 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll([
+          'reporterId', 'reportedUserId', 'exchangeId', 'reason', 'details',
+          'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'reporterId', 'reportedUserId', 'exchangeId', 'reason', 'details',
+          'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.reporterId) &&
+        isValidId(data.reportedUserId) &&
+        data.reporterId != data.reportedUserId &&
+        data.exchangeId is string && data.exchangeId.size() <= 128 &&
+        data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 120 &&
+        data.details is string && data.details.size() >= 1 && data.details.size() <= 1000 &&
+        data.status in ['open', 'reviewing', 'resolved', 'dismissed'] &&
+        data.adminNotes is string && data.adminNotes.size() <= 500 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['actorId', 'actorEmail', 'action', 'targetType', 'targetId', 'details', 'createdAt']) &&
+        data.keys().hasOnly(['actorId', 'actorEmail', 'action', 'targetType', 'targetId', 'details', 'createdAt']) &&
+        isValidId(data.actorId) &&
+        data.actorEmail is string && data.actorEmail.size() <= 254 &&
+        data.action is string && data.action.size() >= 1 && data.action.size() <= 80 &&
+        data.targetType is string && data.targetType.size() >= 1 && data.targetType.size() <= 40 &&
+        data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+        data.details is string && data.details.size() <= 500 &&
+        data.createdAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Health Check Document
+    // -------------------------------------------------------------------------
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+      allow list, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // /users/{userId} - Private PII & Settings
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserPrivate(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().role == 'user' &&
+        incoming().accountStatus == 'active' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserPrivate(incoming()) && (
+          isAdmin() || (
+            isOwner(userId) &&
+            incoming().uid == existing().uid &&
+            incoming().role == existing().role &&
+            incoming().accountStatus == existing().accountStatus &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'email', 'privacyShowCity',
+              'privacyAllowDirectRequests', 'meetingPreference', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /public_profiles/{userId} - Public Peer Discovery (No PII)
+    // -------------------------------------------------------------------------
+    match /public_profiles/{userId} {
+      allow get: if isValidId(userId) && (isAdmin() || isOwner(userId) || (isSignedIn() && existing().accountStatus == 'active'));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.accountStatus == 'active');
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isOwner(userId) &&
+        isValidPublicProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().accountStatus == 'active' &&
+        incoming().ratingAvg == 0 &&
+        incoming().ratingCount == 0 &&
+        incoming().completedExchangesCount == 0 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidPublicProfile(incoming()) && (
+          isAdmin() || (
+            isOwner(userId) &&
+            existing().accountStatus == 'active' &&
+            incoming().uid == existing().uid &&
+            incoming().accountStatus == existing().accountStatus &&
+            incoming().ratingAvg == existing().ratingAvg &&
+            incoming().ratingCount == existing().ratingCount &&
+            incoming().completedExchangesCount == existing().completedExchangesCount &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'photoURL', 'bio', 'generalLocation',
+              'availability', 'meetingPreference', 'teachSkills', 'learnSkills',
+              'teachSkillNames', 'learnSkillNames', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /admins/{userId} - Trusted Admin Designations
+    // -------------------------------------------------------------------------
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(userId) && isValidAdminMarker(incoming());
+    }
+
+    // -------------------------------------------------------------------------
+    // /exchanges/{exchangeId} - Skill Exchange Lifecycle
+    // -------------------------------------------------------------------------
+    match /exchanges/{exchangeId} {
+      allow get: if isValidId(exchangeId) && (isAdmin() || (isSignedIn() && request.auth.uid in existing().participantIds));
+      allow list: if isAdmin() || (isSignedIn() && request.auth.uid in resource.data.participantIds);
+
+      allow create: if isVerifiedUser() &&
+        isValidId(exchangeId) &&
+        isValidExchange(incoming()) &&
+        incoming().requesterId == request.auth.uid &&
+        incoming().status == 'pending' &&
+        incoming().requesterConfirmedComplete == false &&
+        incoming().recipientConfirmedComplete == false &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/public_profiles/$(incoming().recipientId)) &&
+        get(/databases/$(database)/documents/public_profiles/$(incoming().recipientId)).data.accountStatus == 'active';
+
+      allow update: if isVerifiedUser() &&
+        isValidId(exchangeId) &&
+        isValidExchange(incoming()) && (
+          isAdmin() || (
+            existing().status in ['pending', 'accepted'] &&
+            incoming().requesterId == existing().requesterId &&
+            incoming().recipientId == existing().recipientId &&
+            incoming().participantIds == existing().participantIds &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            (
+              (
+                request.auth.uid == existing().recipientId &&
+                existing().status == 'pending' &&
+                incoming().status in ['accepted', 'rejected'] &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+              ) ||
+              (
+                request.auth.uid == existing().requesterId &&
+                existing().status in ['pending', 'accepted'] &&
+                incoming().status == 'cancelled' &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+              ) ||
+              (
+                request.auth.uid == existing().recipientId &&
+                existing().status == 'accepted' &&
+                incoming().status == 'cancelled' &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+              ) ||
+              (
+                request.auth.uid == existing().requesterId &&
+                existing().status == 'accepted' &&
+                incoming().requesterConfirmedComplete == true &&
+                incoming().recipientConfirmedComplete == existing().recipientConfirmedComplete &&
+                incoming().status == (existing().recipientConfirmedComplete ? 'completed' : 'accepted') &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['requesterConfirmedComplete', 'status', 'updatedAt'])
+              ) ||
+              (
+                request.auth.uid == existing().recipientId &&
+                existing().status == 'accepted' &&
+                incoming().recipientConfirmedComplete == true &&
+                incoming().requesterConfirmedComplete == existing().requesterConfirmedComplete &&
+                incoming().status == (existing().requesterConfirmedComplete ? 'completed' : 'accepted') &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['recipientConfirmedComplete', 'status', 'updatedAt'])
+              )
+            )
+          )
+        );
+
+      allow delete: if isAdmin();
+
+      function isAcceptedExchangeParticipant() {
+        let ex = get(/databases/$(database)/documents/exchanges/$(exchangeId)).data;
+        return exists(/databases/$(database)/documents/exchanges/$(exchangeId)) &&
+          request.auth.uid in ex.participantIds &&
+          ex.status in ['accepted', 'completed'];
+      }
+
+      // -----------------------------------------------------------------------
+      // /exchanges/{exchangeId}/messages/{messageId} - Real-time Chat
+      // -----------------------------------------------------------------------
+      match /messages/{messageId} {
+        allow get: if isValidId(exchangeId) && isValidId(messageId) && (isAdmin() || (isSignedIn() && isAcceptedExchangeParticipant()));
+        allow list: if isValidId(exchangeId) && (isAdmin() || (isSignedIn() && isAcceptedExchangeParticipant()));
+
+        allow create: if isVerifiedUser() &&
+          isValidId(exchangeId) &&
+          isValidId(messageId) &&
+          isValidChatMessage(incoming()) &&
+          incoming().exchangeId == exchangeId &&
+          incoming().senderId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          isAcceptedExchangeParticipant();
+
+        allow update: if isVerifiedUser() &&
+          isValidId(exchangeId) &&
+          isValidId(messageId) &&
+          isValidChatMessage(incoming()) && (
+            isAdmin() || (
+              isAcceptedExchangeParticipant() &&
+              request.auth.uid != existing().senderId &&
+              incoming().exchangeId == existing().exchangeId &&
+              incoming().senderId == existing().senderId &&
+              incoming().senderName == existing().senderName &&
+              incoming().text == existing().text &&
+              incoming().createdAt == existing().createdAt &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['readBy'])
+            )
+          );
+
+        allow delete: if isAdmin();
+      }
+
+      // -----------------------------------------------------------------------
+      // /exchanges/{exchangeId}/typing/{userId} - Typing Indicators & Presence
+      // -----------------------------------------------------------------------
+      match /typing/{userId} {
+        allow get: if isValidId(exchangeId) && isValidId(userId) && (isAdmin() || (isSignedIn() && isAcceptedExchangeParticipant()));
+        allow list: if isValidId(exchangeId) && (isAdmin() || (isSignedIn() && isAcceptedExchangeParticipant()));
+
+        allow create: if isVerifiedUser() &&
+          isValidId(exchangeId) &&
+          isValidId(userId) &&
+          isOwner(userId) &&
+          isValidTypingStatus(incoming()) &&
+          incoming().uid == request.auth.uid &&
+          incoming().updatedAt == request.time &&
+          isAcceptedExchangeParticipant();
+
+        allow update: if isVerifiedUser() &&
+          isValidId(exchangeId) &&
+          isValidId(userId) &&
+          isOwner(userId) &&
+          isValidTypingStatus(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().updatedAt == request.time &&
+          isAcceptedExchangeParticipant() &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['isTyping', 'online', 'updatedAt']);
+
+        allow delete: if isAdmin() || (isOwner(userId) && isAcceptedExchangeParticipant());
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // /sessions/{sessionId} - Learning Sessions, Jitsi & Offline Meetups
+    // -------------------------------------------------------------------------
+    match /sessions/{sessionId} {
+      allow get: if isValidId(sessionId) && (isAdmin() || (isSignedIn() && request.auth.uid in existing().participantIds));
+      allow list: if isAdmin() || (isSignedIn() && request.auth.uid in resource.data.participantIds);
+
+      allow create: if isVerifiedUser() &&
+        isValidId(sessionId) &&
+        isValidSession(incoming()) &&
+        incoming().proposerId == request.auth.uid &&
+        incoming().lastActorId == request.auth.uid &&
+        request.auth.uid in incoming().participantIds &&
+        incoming().status == 'proposed' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/exchanges/$(incoming().exchangeId)) &&
+        get(/databases/$(database)/documents/exchanges/$(incoming().exchangeId)).data.status == 'accepted' &&
+        get(/databases/$(database)/documents/exchanges/$(incoming().exchangeId)).data.participantIds == incoming().participantIds;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(sessionId) &&
+        isValidSession(incoming()) && (
+          isAdmin() || (
+            request.auth.uid in existing().participantIds &&
+            !(existing().status in ['rejected', 'cancelled', 'completed']) &&
+            incoming().exchangeId == existing().exchangeId &&
+            incoming().participantIds == existing().participantIds &&
+            incoming().proposerId == existing().proposerId &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().updatedAt == request.time &&
+            (
+              // Branch 1: Counterparty accepts/rejects session proposal or reschedule
+              (
+                request.auth.uid != existing().lastActorId &&
+                existing().status in ['proposed', 'rescheduled'] &&
+                incoming().status in ['accepted', 'rejected'] &&
+                incoming().lastActorId == request.auth.uid &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['status', 'lastActorId', 'jitsiRoomId', 'jitsiDomain', 'updatedAt'])
+              ) ||
+              // Branch 2: Either participant reschedules a proposed/accepted session
+              (
+                existing().status in ['proposed', 'accepted', 'rescheduled'] &&
+                incoming().status == 'rescheduled' &&
+                incoming().lastActorId == request.auth.uid &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['date', 'startTime', 'endTime', 'timezone', 'meetingType', 'status', 'lastActorId', 'updatedAt'])
+              ) ||
+              // Branch 3: Either participant cancels a non-terminal session
+              (
+                existing().status in ['proposed', 'accepted', 'rescheduled'] &&
+                incoming().status == 'cancelled' &&
+                incoming().lastActorId == request.auth.uid &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['status', 'lastActorId', 'updatedAt'])
+              ) ||
+              // Branch 4: Either participant marks an accepted session completed
+              (
+                existing().status == 'accepted' &&
+                incoming().status == 'completed' &&
+                incoming().lastActorId == request.auth.uid &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['status', 'lastActorId', 'updatedAt'])
+              ) ||
+              // Branch 5: Propose or confirm offline meeting location
+              (
+                existing().meetingType == 'offline' &&
+                existing().status in ['proposed', 'accepted', 'rescheduled'] &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['offlineLocation', 'updatedAt'])
+              )
+            )
+          )
+        );
+
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /notifications/{notificationId} - Real-time Notifications
+    // -------------------------------------------------------------------------
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (isAdmin() || (isSignedIn() && existing().recipientId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.recipientId == request.auth.uid);
+
+      allow create: if isVerifiedUser() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        incoming().senderId == request.auth.uid &&
+        incoming().read == false &&
+        incoming().createdAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming()) && (
+          isAdmin() || (
+            existing().recipientId == request.auth.uid &&
+            incoming().recipientId == existing().recipientId &&
+            incoming().senderId == existing().senderId &&
+            incoming().type == existing().type &&
+            incoming().title == existing().title &&
+            incoming().body == existing().body &&
+            incoming().createdAt == existing().createdAt &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['read'])
+          )
+        );
+
+      allow delete: if isAdmin() || (isSignedIn() && existing().recipientId == request.auth.uid);
+    }
+
+    // -------------------------------------------------------------------------
+    // /reviews/{reviewId} - Verified Post-Completion Reviews
+    // -------------------------------------------------------------------------
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && (isAdmin() || (isSignedIn() && request.auth.uid != null));
+      allow list: if isAdmin() || (isSignedIn() && request.auth.uid != null);
+
+      allow create: if isVerifiedUser() &&
+        isValidId(reviewId) &&
+        isValidReview(incoming()) &&
+        incoming().reviewerId == request.auth.uid &&
+        reviewId == (incoming().exchangeId + '_' + request.auth.uid) &&
+        incoming().createdAt == request.time &&
+        exists(/databases/$(database)/documents/exchanges/$(incoming().exchangeId)) &&
+        get(/databases/$(database)/documents/exchanges/$(incoming().exchangeId)).data.status == 'completed' &&
+        request.auth.uid in get(/databases/$(database)/documents/exchanges/$(incoming().exchangeId)).data.participantIds &&
+        incoming().revieweeId in get(/databases/$(database)/documents/exchanges/$(incoming().exchangeId)).data.participantIds;
+
+      allow update, delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /reports/{reportId} - Moderation Reports
+    // -------------------------------------------------------------------------
+    match /reports/{reportId} {
+      allow get: if isValidId(reportId) && (isAdmin() || (isSignedIn() && existing().reporterId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.reporterId == request.auth.uid);
+
+      allow create: if isVerifiedUser() &&
+        isValidId(reportId) &&
+        isValidReport(incoming()) &&
+        incoming().reporterId == request.auth.uid &&
+        incoming().status == 'open' &&
+        incoming().adminNotes == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(reportId) &&
+        isValidReport(incoming()) &&
+        incoming().reporterId == existing().reporterId &&
+        incoming().reportedUserId == existing().reportedUserId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // /audit_logs/{logId} - Admin Audit Trail
+    // -------------------------------------------------------------------------
+    match /audit_logs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin() && isValidId(logId) && isValidAuditLog(incoming()) && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

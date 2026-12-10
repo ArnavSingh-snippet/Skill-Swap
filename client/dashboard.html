@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — SkillSwap</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/dashboard.html" class="brand-wordmark">
+        <span class="brand-mark-dot" aria-hidden="true"></span>
+        <span>SkillSwap</span>
+      </a>
+      <nav class="header-nav">
+        <a href="/dashboard.html" class="nav-link active">Dashboard</a>
+        <a href="/explore.html" class="nav-link">Explore</a>
+        <a href="/exchanges.html" class="nav-link">Exchanges</a>
+        <a href="/messages.html" class="nav-link">Messages</a>
+        <a href="/sessions.html" class="nav-link">Sessions</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/notifications.html" class="btn btn-secondary btn-sm">Alerts <span class="count-indicator" data-unread-notif-count></span></a>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="logout">Log Out</button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="/dashboard.html" class="nav-link">Dashboard</a>
+      <a href="/explore.html" class="nav-link">Explore Skills</a>
+      <a href="/profile.html" class="nav-link">Profile</a>
+      <a href="/exchanges.html" class="nav-link">Exchanges</a>
+      <a href="/messages.html" class="nav-link">Messages</a>
+      <a href="/sessions.html" class="nav-link">Sessions</a>
+      <a href="/notifications.html" class="nav-link">Notifications <span class="count-indicator" data-unread-notif-count></span></a>
+      <a href="/settings.html" class="nav-link">Settings</a>
+      <a href="/admin.html" class="nav-link" data-admin-only style="display:none;">Admin</a>
+      <button type="button" class="btn btn-secondary btn-sm" data-action="logout">Log Out</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="app-sidebar" aria-label="Workspace navigation">
+      <a href="/dashboard.html" class="sidebar-link active"><span>Dashboard</span></a>
+      <a href="/explore.html" class="sidebar-link"><span>Explore Skills</span></a>
+      <a href="/profile.html" class="sidebar-link"><span>My Profile</span></a>
+      <a href="/exchanges.html" class="sidebar-link"><span>Exchanges</span></a>
+      <a href="/messages.html" class="sidebar-link"><span>Messages</span></a>
+      <a href="/sessions.html" class="sidebar-link"><span>Sessions</span></a>
+      <a href="/notifications.html" class="sidebar-link"><span>Notifications</span><span class="count-indicator" data-unread-notif-count></span></a>
+      <div class="sidebar-divider"></div>
+      <a href="/settings.html" class="sidebar-link"><span>Settings</span></a>
+      <a href="/admin.html" class="sidebar-link" data-admin-only style="display:none;"><span>Admin Console</span></a>
+    </aside>
+
+    <main class="app-main">
+      <div id="verificationBannerHost"></div>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" id="welcomeHeading">Welcome to SkillSwap</h1>
+          <p class="page-subtitle" id="welcomeSubtext">Loading your learning overview...</p>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <a href="/profile.html" class="btn btn-secondary btn-sm">Edit Profile</a>
+          <a href="/explore.html" class="btn btn-primary btn-sm">Find Skill Matches</a>
+        </div>
+      </div>
+
+      <section class="grid-4" style="margin-bottom:24px;">
+        <div class="surface-card-compact">
+          <div class="meta-line"><span>Pending Requests</span></div>
+          <div class="page-title tabular-nums" id="statPending" style="margin-top:6px;">0</div>
+        </div>
+        <div class="surface-card-compact">
+          <div class="meta-line"><span>Active Exchanges</span></div>
+          <div class="page-title tabular-nums" id="statActive" style="margin-top:6px;">0</div>
+        </div>
+        <div class="surface-card-compact">
+          <div class="meta-line"><span>Upcoming Sessions</span></div>
+          <div class="page-title tabular-nums" id="statSessions" style="margin-top:6px;">0</div>
+        </div>
+        <div class="surface-card-compact">
+          <div class="meta-line"><span>Unread Alerts</span></div>
+          <div class="page-title tabular-nums" id="statAlerts" style="margin-top:6px;">0</div>
+        </div>
+      </section>
+
+      <div class="grid-2" style="margin-bottom:24px;">
+        <section class="surface-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h2 style="font-size:1.15rem;">Your Skill Profile</h2>
+            <a href="/profile.html" style="color:var(--indigo-600); font-size:0.86rem; font-weight:600;">Update</a>
+          </div>
+          <div id="profileSummaryHost" class="loading-state">Loading profile...</div>
+        </section>
+
+        <section class="surface-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h2 style="font-size:1.15rem;">Recommended Mutual Matches</h2>
+            <a href="/explore.html" style="color:var(--indigo-600); font-size:0.86rem; font-weight:600;">Explore All</a>
+          </div>
+          <div id="matchesSummaryHost" class="loading-state">Evaluating mutual skill matches...</div>
+        </section>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:24px;">
+        <section class="surface-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h2 style="font-size:1.15rem;">Pending &amp; Active Exchanges</h2>
+            <a href="/exchanges.html" style="color:var(--indigo-600); font-size:0.86rem; font-weight:600;">Manage</a>
+          </div>
+          <div id="exchangesSummaryHost" class="loading-state">Loading exchanges...</div>
+        </section>
+
+        <section class="surface-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h2 style="font-size:1.15rem;">Upcoming Sessions</h2>
+            <a href="/sessions.html" style="color:var(--indigo-600); font-size:0.86rem; font-weight:600;">Schedule</a>
+          </div>
+          <div id="sessionsSummaryHost" class="loading-state">Loading sessions...</div>
+        </section>
+      </div>
+
+      <div class="grid-2">
+        <section class="surface-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h2 style="font-size:1.15rem;">Recent Messages</h2>
+            <a href="/messages.html" style="color:var(--indigo-600); font-size:0.86rem; font-weight:600;">Open Inbox</a>
+          </div>
+          <div id="recentMessagesHost" class="loading-state">Loading conversations...</div>
+        </section>
+
+        <section class="surface-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h2 style="font-size:1.15rem;">Recent Notifications</h2>
+            <a href="/notifications.html" style="color:var(--indigo-600); font-size:0.86rem; font-weight:600;">View All</a>
+          </div>
+          <div id="recentNotifsHost" class="loading-state">Loading notifications...</div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Messages — SkillSwap</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/dashboard.html" class="brand-wordmark">
+        <span class="brand-mark-dot" aria-hidden="true"></span>
+        <span>SkillSwap</span>
+      </a>
+      <nav class="header-nav">
+        <a href="/dashboard.html" class="nav-link">Dashboard</a>
+        <a href="/explore.html" class="nav-link">Explore</a>
+        <a href="/exchanges.html" class="nav-link">Exchanges</a>
+        <a href="/messages.html" class="nav-link active">Messages</a>
+        <a href="/sessions.html" class="nav-link">Sessions</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/notifications.html" class="btn btn-secondary btn-sm">Alerts <span class="count-indicator" data-unread-notif-count></span></a>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="logout">Log Out</button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="/dashboard.html" class="nav-link">Dashboard</a>
+      <a href="/explore.html" class="nav-link">Explore Skills</a>
+      <a href="/profile.html" class="nav-link">Profile</a>
+      <a href="/exchanges.html" class="nav-link">Exchanges</a>
+      <a href="/messages.html" class="nav-link">Messages</a>
+      <a href="/sessions.html" class="nav-link">Sessions</a>
+      <a href="/notifications.html" class="nav-link">Notifications</a>
+      <a href="/settings.html" class="nav-link">Settings</a>
+      <a href="/admin.html" class="nav-link" data-admin-only style="display:none;">Admin</a>
+      <button type="button" class="btn btn-secondary btn-sm" data-action="logout">Log Out</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <a href="/dashboard.html" class="sidebar-link"><span>Dashboard</span></a>
+      <a href="/explore.html" class="sidebar-link"><span>Explore Skills</span></a>
+      <a href="/profile.html" class="sidebar-link"><span>My Profile</span></a>
+      <a href="/exchanges.html" class="sidebar-link"><span>Exchanges</span></a>
+      <a href="/messages.html" class="sidebar-link active"><span>Messages</span></a>
+      <a href="/sessions.html" class="sidebar-link"><span>Sessions</span></a>
+      <a href="/notifications.html" class="sidebar-link"><span>Notifications</span><span class="count-indicator" data-unread-notif-count></span></a>
+      <div class="sidebar-divider"></div>
+      <a href="/settings.html" class="sidebar-link"><span>Settings</span></a>
+      <a href="/admin.html" class="sidebar-link" data-admin-only style="display:none;"><span>Admin Console</span></a>
+    </aside>
+
+    <main class="app-main">
+      <div id="verificationBannerHost"></div>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Private Messages</h1>
+          <p class="page-subtitle">Real-time chat unlocked strictly for accepted and completed skill exchanges.</p>
+        </div>
+      </div>
+
+      <div class="chat-layout">
+        <aside class="chat-conversations" id="chatConversationsList">
+          <div class="loading-state" style="border:none;">Loading conversations...</div>
+        </aside>
+
+        <section class="chat-thread" aria-label="Conversation thread">
+          <div class="chat-thread-header" id="chatThreadHeader">
+            <div>
+              <strong id="chatPartnerName">Select a conversation</strong>
+              <div class="meta-line" id="chatPartnerStatus">Choose an accepted exchange from the left panel.</div>
+            </div>
+            <div id="chatHeaderActions"></div>
+          </div>
+
+          <div class="chat-messages-scroll" id="chatMessagesScroll">
+            <div class="empty-state" style="border:none; background:transparent;">
+              <p>Select an accepted skill exchange to start messaging in real time.</p>
+            </div>
+          </div>
+
+          <div id="chatTypingIndicator" class="meta-line" style="padding:4px 18px; min-height:24px; background:var(--bg-canvas);"></div>
+
+          <form class="chat-composer" id="chatComposerForm">
+            <input type="text" id="chatMessageInput" class="form-control" maxlength="2000" placeholder="Write a message..." disabled autocomplete="off" />
+            <button type="submit" id="chatSendBtn" class="btn btn-primary" disabled>Send</button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="/js/messages.js"></script>
+</body>
+</html>

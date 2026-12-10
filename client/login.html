@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log In — SkillSwap</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/index.html" class="brand-wordmark">
+        <span class="brand-mark-dot" aria-hidden="true"></span>
+        <span>SkillSwap</span>
+      </a>
+      <nav class="header-nav">
+        <a href="/index.html" class="nav-link">Home</a>
+        <a href="/explore.html" class="nav-link">Explore Skills</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/signup.html" class="btn btn-primary btn-sm">Create Account</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <h1 style="font-size:1.6rem;">Welcome back</h1>
+      <p style="color:var(--text-secondary); margin-top:6px; margin-bottom:22px;">
+        Sign in to manage your matches, messages, and sessions.
+      </p>
+
+      <div id="authAlertHost"></div>
+
+      <button type="button" id="googleSignInBtn" class="btn btn-secondary" style="width:100%; margin-bottom:16px;">
+        Continue with Google
+      </button>
+
+      <div style="text-align:center; color:var(--text-muted); font-size:0.84rem; margin-bottom:16px;">or sign in with email</div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" class="form-control" required autocomplete="email" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="form-control" required autocomplete="current-password" placeholder="Enter your password" />
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+          <button type="button" id="openForgotBtn" style="background:none; border:none; color:var(--indigo-600); cursor:pointer; font-size:0.86rem; font-weight:600; padding:0;">
+            Forgot password?
+          </button>
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width:100%;">Log In</button>
+      </form>
+
+      <div id="forgotPasswordPanel" style="display:none; margin-top:20px; padding-top:18px; border-top:1px solid var(--border-hairline);">
+        <h2 style="font-size:1.05rem;">Reset your password</h2>
+        <p style="font-size:0.86rem; color:var(--text-secondary); margin:6px 0 12px;">
+          Enter your account email and we will send a secure Firebase password reset link.
+        </p>
+        <form id="forgotForm">
+          <div class="form-group">
+            <input type="email" id="resetEmail" class="form-control" required placeholder="you@example.com" />
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-sm">Send Reset Email</button>
+            <button type="button" id="cancelForgotBtn" class="btn btn-secondary btn-sm">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <p style="margin-top:20px; text-align:center; font-size:0.9rem; color:var(--text-secondary);">
+        New to SkillSwap? <a href="/signup.html" style="color:var(--indigo-600); font-weight:600;">Create an account</a>
+      </p>
+    </div>
+  </main>
+
+  <script type="module" src="/js/authPage.js"></script>
+</body>
+</html>

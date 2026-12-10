@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore Skills — SkillSwap</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/dashboard.html" class="brand-wordmark">
+        <span class="brand-mark-dot" aria-hidden="true"></span>
+        <span>SkillSwap</span>
+      </a>
+      <nav class="header-nav">
+        <a href="/dashboard.html" class="nav-link">Dashboard</a>
+        <a href="/explore.html" class="nav-link active">Explore</a>
+        <a href="/exchanges.html" class="nav-link">Exchanges</a>
+        <a href="/messages.html" class="nav-link">Messages</a>
+        <a href="/sessions.html" class="nav-link">Sessions</a>
+      </nav>
+      <div class="header-actions">
+        <a href="/notifications.html" class="btn btn-secondary btn-sm">Alerts <span class="count-indicator" data-unread-notif-count></span></a>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="logout">Log Out</button>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">Menu</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="/dashboard.html" class="nav-link">Dashboard</a>
+      <a href="/explore.html" class="nav-link">Explore Skills</a>
+      <a href="/profile.html" class="nav-link">Profile</a>
+      <a href="/exchanges.html" class="nav-link">Exchanges</a>
+      <a href="/messages.html" class="nav-link">Messages</a>
+      <a href="/sessions.html" class="nav-link">Sessions</a>
+      <a href="/notifications.html" class="nav-link">Notifications</a>
+      <a href="/settings.html" class="nav-link">Settings</a>
+      <a href="/admin.html" class="nav-link" data-admin-only style="display:none;">Admin</a>
+      <button type="button" class="btn btn-secondary btn-sm" data-action="logout">Log Out</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="app-sidebar">
+      <a href="/dashboard.html" class="sidebar-link"><span>Dashboard</span></a>
+      <a href="/explore.html" class="sidebar-link active"><span>Explore Skills</span></a>
+      <a href="/profile.html" class="sidebar-link"><span>My Profile</span></a>
+      <a href="/exchanges.html" class="sidebar-link"><span>Exchanges</span></a>
+      <a href="/messages.html" class="sidebar-link"><span>Messages</span></a>
+      <a href="/sessions.html" class="sidebar-link"><span>Sessions</span></a>
+      <a href="/notifications.html" class="sidebar-link"><span>Notifications</span><span class="count-indicator" data-unread-notif-count></span></a>
+      <div class="sidebar-divider"></div>
+      <a href="/settings.html" class="sidebar-link"><span>Settings</span></a>
+      <a href="/admin.html" class="sidebar-link" data-admin-only style="display:none;"><span>Admin Console</span></a>
+    </aside>
+
+    <main class="app-main">
+      <div id="verificationBannerHost"></div>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Explore Peers &amp; Skill Matches</h1>
+          <p class="page-subtitle">
+            Confirmed mutual matches require two-way skill reciprocity verified on the server.
+          </p>
+        </div>
+        <div class="segmented-bar" role="tablist" aria-label="Match filter">
+          <button type="button" class="segmented-btn active" data-match-filter="all">All Peers</button>
+          <button type="button" class="segmented-btn" data-match-filter="mutual">Confirmed Mutual</button>
+          <button type="button" class="segmented-btn" data-match-filter="potential">Potential (1-Way)</button>
+        </div>
+      </div>
+
+      <form id="exploreFilterForm" class="surface-card" style="margin-bottom:24px;">
+        <div class="grid-3" style="gap:14px;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="filterQuery">Search Skill or Name</label>
+            <input type="text" id="filterQuery" class="form-control" placeholder="e.g. Python, Graphic Design" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="filterCategory">Category</label>
+            <select id="filterCategory" class="form-control">
+              <option value="all">All Categories</option>
+              <option value="Programming & Tech">Programming &amp; Tech</option>
+              <option value="Design & Creative">Design &amp; Creative</option>
+              <option value="Data & Analytics">Data &amp; Analytics</option>
+              <option value="Languages">Languages</option>
+              <option value="Music & Arts">Music &amp; Arts</option>
+              <option value="Communication & Business">Communication &amp; Business</option>
+              <option value="General Skills">General Skills</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="filterProficiency">Teaching Proficiency</label>
+            <select id="filterProficiency" class="form-control">
+              <option value="all">Any Level</option>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+              <option value="Expert">Expert</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="filterLocation">General Location</label>
+            <input type="text" id="filterLocation" class="form-control" placeholder="City or region" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="filterAvailability">Availability</label>
+            <input type="text" id="filterAvailability" class="form-control" placeholder="e.g. Weekends, Evenings" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="filterMeetingPref">Meeting Preference</label>
+            <select id="filterMeetingPref" class="form-control">
+              <option value="all">Online or Offline</option>
+              <option value="online">Online Video</option>
+              <option value="offline">In-Person / Local</option>
+              <option value="both">Both</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:16px;">
+          <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+          <button type="button" id="resetFiltersBtn" class="btn btn-secondary btn-sm">Reset</button>
+        </div>
+      </form>
+
+      <div id="exploreResultsMeta" class="meta-line" style="margin-bottom:14px;"></div>
+      <div id="exploreGridHost" class="grid-2">
+        <div class="loading-state" style="grid-column:1 / -1;">Loading peers and calculating compatibility scores...</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Exchange Request Modal -->
+  <div class="modal-backdrop" id="requestModal" role="dialog" aria-modal="true" aria-labelledby="requestModalTitle">
+    <div class="modal-panel">
+      <h2 id="requestModalTitle" style="font-size:1.25rem;">Send Exchange Request</h2>
+      <p id="requestModalSub" style="color:var(--text-secondary); margin-top:4px; margin-bottom:16px;"></p>
+      <form id="sendRequestForm">
+        <input type="hidden" id="reqRecipientId" />
+        <div class="form-group">
+          <label class="form-label" for="reqTeachSelect">Skill You Will Teach</label>
+          <input type="text" id="reqTeachSelect" class="form-control" required maxlength="80" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reqLearnSelect">Skill You Want to Learn</label>
+          <input type="text" id="reqLearnSelect" class="form-control" required maxlength="80" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reqIntroMsg">Introduction &amp; Goals</label>
+          <textarea id="reqIntroMsg" class="form-control" maxlength="500" placeholder="Share what you hope to learn and how you'd like to collaborate."></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" data-close-modal="requestModal">Cancel</button>
+          <button type="submit" id="submitExchangeBtn" class="btn btn-primary">Send Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Report Modal -->
+  <div class="modal-backdrop" id="reportModal" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <h2 style="font-size:1.2rem;">Report Peer Profile</h2>
+      <p style="color:var(--text-secondary); margin:4px 0 16px;">Reports are reviewed directly by platform administrators.</p>
+      <form id="reportForm">
+        <input type="hidden" id="repTargetUid" />
+        <div class="form-group">
+          <label class="form-label" for="repReason">Reason</label>
+          <select id="repReason" class="form-control" required>
+            <option value="Inappropriate behavior">Inappropriate behavior</option>
+            <option value="Spam or commercial solicitation">Spam or commercial solicitation</option>
+            <option value="Misleading skill claims">Misleading skill claims</option>
+            <option value="Safety concern">Safety concern</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="repDetails">Details</label>
+          <textarea id="repDetails" class="form-control" required minlength="5" maxlength="1000" placeholder="Describe the issue clearly..."></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn btn-secondary" data-close-modal="reportModal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/js/explore.js"></script>
+</body>
+</html>
